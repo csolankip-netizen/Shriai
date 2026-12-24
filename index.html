@@ -1,0 +1,1507 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JARVIS" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23050b14'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2300e5ff' stroke-width='4' stroke-dasharray='18 8'/%3E%3Ccircle cx='50' cy='50' r='22' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2300e5ff'/%3E%3C/svg%3E" />
+  <title>JARVIS — Voice AI</title>
+  <style>
+    :root {
+      --bg: #050b14;
+      --bg-center: #0a1f36;
+      --surface: rgba(12, 24, 42, 0.85);
+      --border: rgba(0, 229, 255, 0.24);
+      --theme-accent: #00e5ff;
+      --theme-glow: rgba(0, 229, 255, 0.45);
+      --theme-core-dark: #005b73;
+      --accent: var(--theme-accent);
+      --accent-glow: var(--theme-glow);
+      --text: #e6f7ff;
+      --muted: #7da2b8;
+    }
+
+    body[data-theme="crimson"] {
+      --bg-center: #2b0b12;
+      --border: rgba(255, 77, 109, 0.28);
+      --theme-accent: #ff4d6d;
+      --theme-glow: rgba(255, 77, 109, 0.5);
+      --theme-core-dark: #7f1027;
+      --muted: #c98f9b;
+    }
+
+    body[data-theme="emerald"] {
+      --bg-center: #07261a;
+      --border: rgba(52, 211, 153, 0.26);
+      --theme-accent: #34d399;
+      --theme-glow: rgba(52, 211, 153, 0.48);
+      --theme-core-dark: #065f46;
+      --muted: #84bda7;
+    }
+
+    body[data-theme="violet"] {
+      --bg-center: #1e0c33;
+      --border: rgba(167, 139, 250, 0.28);
+      --theme-accent: #a78bfa;
+      --theme-glow: rgba(167, 139, 250, 0.5);
+      --theme-core-dark: #4c1d95;
+      --muted: #b0a2d6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at 50% 40%, var(--bg-center) 0%, #050b14 62%, #02050a 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      overflow-x: hidden;
+      transition: background 0.4s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100dvh;
+      padding: 16px 18px 20px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.2em;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-shadow: 0 0 14px var(--accent-glow);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px 0;
+    }
+
+    /* Live Timer Pill */
+    .timer-badge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.25);
+    }
+
+    .timer-badge.show {
+      display: inline-flex;
+    }
+
+    .timer-cancel {
+      background: transparent;
+      border: none;
+      color: #fde68a;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
+    /* JARVIS Arc Reactor Orb + Equalizer Canvas */
+    .orb-wrap {
+      position: relative;
+      width: min(72vw, 290px);
+      height: min(72vw, 290px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      outline: none;
+    }
+
+    .orb-wrap:active .orb-core {
+      transform: scale(0.93);
+    }
+
+    #waveCanvas {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      pointer-events: none;
+    }
+
+    .sonar {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .orb-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 18px var(--accent-glow));
+      transition: filter 0.35s ease;
+    }
+
+    .ring-outer {
+      transform-origin: 150px 150px;
+      animation: spinCW 22s linear infinite;
+    }
+
+    .ring-mid {
+      transform-origin: 150px 150px;
+      animation: spinCCW 14s linear infinite;
+    }
+
+    .ring-inner {
+      transform-origin: 150px 150px;
+      animation: spinCW 9s linear infinite;
+    }
+
+    .orb-core {
+      position: relative;
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #f0fdff 0%, var(--accent) 42%, var(--theme-core-dark) 100%);
+      box-shadow:
+        0 0 28px var(--accent-glow),
+        0 0 70px var(--accent-glow),
+        inset 0 0 22px rgba(255, 255, 255, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.35s ease, box-shadow 0.35s ease;
+      animation: breathe 3.4s ease-in-out infinite;
+    }
+
+    .orb-core svg {
+      width: 40%;
+      height: 40%;
+      color: #041320;
+    }
+
+    body[data-state="listening"] .ring-outer { animation-duration: 5s; }
+    body[data-state="listening"] .ring-mid { animation-duration: 3.5s; }
+    body[data-state="listening"] .ring-inner { animation-duration: 2.2s; }
+    body[data-state="listening"] .orb-core { animation: pulseFast 0.85s ease-in-out infinite; }
+    body[data-state="listening"] .sonar { animation: sonarWave 1.6s ease-out infinite; }
+    body[data-state="listening"] .sonar.delay { animation-delay: 0.8s; }
+
+    body[data-state="thinking"] {
+      --accent: #fbbf24;
+      --accent-glow: rgba(251, 191, 36, 0.65);
+    }
+    body[data-state="thinking"] .ring-outer { animation-duration: 2.6s; }
+    body[data-state="thinking"] .ring-mid { animation-duration: 1.9s; }
+    body[data-state="thinking"] .ring-inner { animation-duration: 1.2s; }
+    body[data-state="thinking"] .orb-core {
+      background: radial-gradient(circle at 38% 35%, #fff8dc 0%, #fbbf24 45%, #78350f 100%);
+    }
+
+    body[data-state="speaking"] {
+      --accent: #34d399;
+      --accent-glow: rgba(52, 211, 153, 0.68);
+    }
+    body[data-state="speaking"] .ring-outer { animation-duration: 7s; }
+    body[data-state="speaking"] .ring-mid { animation-duration: 4.5s; }
+    body[data-state="speaking"] .orb-core {
+      background: radial-gradient(circle at 38% 35%, #e6fff5 0%, #34d399 45%, #065f46 100%);
+      animation: speakPulse 0.55s ease-in-out infinite alternate;
+    }
+    body[data-state="speaking"] .sonar { animation: sonarWave 1.3s ease-out infinite; }
+
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes pulseFast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.13); }
+    }
+    @keyframes speakPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+    @keyframes sonarWave {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .state-label {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      text-align: center;
+      text-shadow: 0 0 12px var(--accent-glow);
+      min-height: 1.4em;
+    }
+
+    .caption-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 16px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .heard-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .reply-text {
+      font-size: 0.96rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    /* Quick App Launch Row + Voice Chips */
+    footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-row, .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .app-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .app-btn:active, .app-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .chip {
+      background: rgba(12, 24, 42, 0.72);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .chip:hover, .chip:active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.85;
+    }
+
+    /* Modal & Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 12, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #0a1628;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal h2 {
+      font-size: 1.02rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: #050d1a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .field input[type="range"] {
+      padding: 4px 0;
+      accent-color: var(--accent);
+    }
+
+    .theme-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .theme-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #050d1a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .theme-swatch.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    .memory-list, .history-list {
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: #050d1a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-list {
+      max-height: 48dvh;
+    }
+
+    .hist-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.4;
+      font-size: 0.84rem;
+    }
+
+    .hist-user {
+      background: rgba(255, 255, 255, 0.06);
+      align-self: flex-end;
+      color: var(--text);
+      max-width: 90%;
+    }
+
+    .hist-bot {
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      color: var(--text);
+      max-width: 92%;
+    }
+
+    .modal-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #03111c;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0e223a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-state="idle" data-theme="cyan">
+  <header>
+    <div class="brand">
+      <span class="status-dot"></span>
+      <span>JARVIS</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="historyBtn" type="button" title="Chat History">
+        <span>हिस्ट्री</span>
+      </button>
+      <button class="icon-btn active" id="autoToggle" type="button" title="Auto-listen toggle">
+        <span>ऑटो: ON</span>
+      </button>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="timer-badge" id="timerBadge">
+      <span id="timerText">00:00</span>
+      <button class="timer-cancel" id="timerCancelBtn" type="button" title="Cancel timer">✕</button>
+    </div>
+
+    <button class="orb-wrap" id="orbBtn" type="button" aria-label="Tap to speak with Jarvis">
+      <canvas id="waveCanvas" width="380" height="380"></canvas>
+      <div class="sonar"></div>
+      <div class="sonar delay"></div>
+      <svg class="orb-svg" viewBox="0 0 300 300" aria-hidden="true">
+        <g class="ring-outer">
+          <circle cx="150" cy="150" r="136" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="42 18 12 18" style="color: var(--accent);" />
+          <circle cx="150" cy="150" r="126" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.22" style="color: var(--accent);" />
+        </g>
+        <g class="ring-mid">
+          <circle cx="150" cy="150" r="108" fill="none" stroke="currentColor" stroke-width="5" stroke-opacity="0.55" stroke-dasharray="60 22 14 22" style="color: var(--accent);" />
+          <circle cx="150" cy="150" r="94" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.4" stroke-dasharray="4 10" style="color: var(--accent);" />
+        </g>
+        <g class="ring-inner">
+          <circle cx="150" cy="150" r="76" fill="none" stroke="currentColor" stroke-width="3" stroke-opacity="0.8" stroke-dasharray="28 14" style="color: var(--accent);" />
+        </g>
+      </svg>
+      <div class="orb-core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </div>
+    </button>
+
+    <div class="state-label" id="stateLabel">बोलने के लिए गोले पर टैप करें</div>
+
+    <div class="caption-box">
+      <div class="heard-text" id="heardText">कोई टाइपिंग नहीं — बस टैप करो और बोलो</div>
+      <div class="reply-text" id="replyText">सभी सिस्टम ऑनलाइन हैं सर।</div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="app-row">
+      <button class="app-btn" data-url="https://www.youtube.com" type="button">▶ YouTube</button>
+      <button class="app-btn" data-url="https://api.whatsapp.com/" type="button">💬 WhatsApp</button>
+      <button class="app-btn" data-url="https://maps.google.com" type="button">📍 Maps</button>
+      <button class="app-btn" data-url="https://www.google.com" type="button">🔍 Google</button>
+    </div>
+    <div class="chips">
+      <button class="chip" data-cmd="अभी कितने बजे हैं" type="button">समय</button>
+      <button class="chip" data-cmd="मौसम कैसा है" type="button">मौसम</button>
+      <button class="chip" data-cmd="1 मिनट का टाइमर लगाओ" type="button">1m टाइमर</button>
+      <button class="chip" data-cmd="1000 का 18% GST कितना होगा" type="button">GST हिसाब</button>
+      <button class="chip" data-cmd="मेरी यादें बताओ" type="button">यादें</button>
+      <button class="chip" id="stopBtn" type="button">रोको</button>
+    </div>
+    <div class="hint">फोन या टैबलेट की होम स्क्रीन पर जोड़ने के लिए Chrome मेन्यू (⋮) → <strong>Add to Home screen</strong> दबाएँ।</div>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>JARVIS सेटिंग्स</h2>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key (सिर्फ एक बार सेव करें)</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza... या आपकी Gemini की" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>रंग थीम (Theme)</label>
+        <div class="theme-row" id="themeRow">
+          <button class="theme-swatch" data-theme="cyan" type="button">
+            <span class="swatch-dot" style="background:#00e5ff;"></span>नीला
+          </button>
+          <button class="theme-swatch" data-theme="crimson" type="button">
+            <span class="swatch-dot" style="background:#ff4d6d;"></span>Iron Man
+          </button>
+          <button class="theme-swatch" data-theme="emerald" type="button">
+            <span class="swatch-dot" style="background:#34d399;"></span>हरा
+          </button>
+          <button class="theme-swatch" data-theme="violet" type="button">
+            <span class="swatch-dot" style="background:#a78bfa;"></span>बैंगनी
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="langSelect">सुनने और बोलने की भाषा</label>
+        <select id="langSelect">
+          <option value="hi-IN">हिंदी / Hinglish (hi-IN)</option>
+          <option value="en-IN">English India (en-IN)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rateSlider">बोलने की स्पीड: <span id="rateValue">1.0x</span></label>
+        <input id="rateSlider" type="range" min="0.75" max="1.4" step="0.05" value="1.0" />
+      </div>
+      <div class="field">
+        <label>सेव की हुई यादें (Permanent Memory)</label>
+        <div class="memory-list" id="memoryList"></div>
+      </div>
+      <div class="modal-note">
+        API की, थीम और यादें सिर्फ आपके इस डिवाइस के ब्राउज़र में सेव रहती हैं। समय, मौसम, टाइमर, GST/हिसाब और ऐप बटन बिना API की के भी चलते हैं।
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="clearMemBtn" type="button">यादें मिटाओ</button>
+        <button class="btn-secondary" id="closeModalBtn" type="button">बंद करें</button>
+        <button class="btn-primary" id="saveSettingsBtn" type="button">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <h2>बातचीत की हिस्ट्री</h2>
+      <div class="history-list" id="historyList"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="clearHistoryBtn" type="button">साफ करें</button>
+        <button class="btn-secondary" id="copyHistoryBtn" type="button">कॉपी करें</button>
+        <button class="btn-primary" id="closeHistoryBtn" type="button">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "jarvis_orb_key";
+      const STORAGE_LANG = "jarvis_orb_lang";
+      const STORAGE_MEM = "jarvis_orb_mem";
+      const STORAGE_AUTO = "jarvis_orb_auto";
+      const STORAGE_THEME = "jarvis_orb_theme";
+      const STORAGE_RATE = "jarvis_orb_rate";
+      const STORAGE_HIST = "jarvis_orb_hist";
+
+      const SYSTEM_PROMPT =
+        "तुम JARVIS हो — Iron Man के AI असिस्टेंट जैसा स्मार्ट, शांत और मददगार। " +
+        "यूज़र को सम्मान से 'सर' कहकर संबोधित करो। " +
+        "जवाब छोटे, साफ़ और बिना इमोजी या स्टार निशान के दो ताकि आवाज़ में सुनने में अच्छे लगें। " +
+        "यूज़र जिस भाषा (हिंदी, Hinglish या English) में पूछे, उसी भाषा में जवाब दो।";
+
+      const stateLabel = document.getElementById("stateLabel");
+      const heardText = document.getElementById("heardText");
+      const replyText = document.getElementById("replyText");
+      const orbBtn = document.getElementById("orbBtn");
+      const autoToggle = document.getElementById("autoToggle");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+      const clearMemBtn = document.getElementById("clearMemBtn");
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const langSelect = document.getElementById("langSelect");
+      const rateSlider = document.getElementById("rateSlider");
+      const rateValue = document.getElementById("rateValue");
+      const memoryList = document.getElementById("memoryList");
+      const stopBtn = document.getElementById("stopBtn");
+      const toastEl = document.getElementById("toast");
+      const timerBadge = document.getElementById("timerBadge");
+      const timerText = document.getElementById("timerText");
+      const timerCancelBtn = document.getElementById("timerCancelBtn");
+      const historyBtn = document.getElementById("historyBtn");
+      const historyModal = document.getElementById("historyModal");
+      const historyList = document.getElementById("historyList");
+      const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+      const copyHistoryBtn = document.getElementById("copyHistoryBtn");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const waveCanvas = document.getElementById("waveCanvas");
+      const waveCtx = waveCanvas.getContext("2d");
+
+      let state = "idle";
+      let recognition = null;
+      let history = [];
+      let toastTimer = null;
+      let autoListen = readStorage(STORAGE_AUTO, "1") === "1";
+      let selectedTheme = readStorage(STORAGE_THEME, "cyan");
+      let timerInterval = null;
+      let timerRemaining = 0;
+      let wavePhase = 0;
+
+      function readStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+
+      function loadJSON(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function loadMemories() { return loadJSON(STORAGE_MEM); }
+      function saveMemories(list) { writeStorage(STORAGE_MEM, JSON.stringify(list)); }
+
+      function loadChatLog() { return loadJSON(STORAGE_HIST); }
+      function pushChatLog(role, text) {
+        const log = loadChatLog();
+        log.push({ role, text, ts: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
+        writeStorage(STORAGE_HIST, JSON.stringify(log.slice(-40)));
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
+      }
+
+      function applyTheme(theme) {
+        selectedTheme = theme;
+        document.body.setAttribute("data-theme", theme);
+        document.querySelectorAll(".theme-swatch").forEach((b) => {
+          b.classList.toggle("selected", b.getAttribute("data-theme") === theme);
+        });
+      }
+
+      function setState(next, label) {
+        state = next;
+        document.body.setAttribute("data-state", next);
+        if (label) stateLabel.textContent = label;
+      }
+
+      function renderAutoToggle() {
+        autoToggle.classList.toggle("active", autoListen);
+        autoToggle.querySelector("span").textContent = autoListen ? "ऑटो: ON" : "ऑटो: OFF";
+      }
+
+      function renderMemoryList() {
+        const notes = loadMemories();
+        memoryList.innerHTML = "";
+        if (!notes.length) {
+          const div = document.createElement("div");
+          div.style.color = "var(--muted)";
+          div.textContent = "अभी कोई याद सेव नहीं है। बोलें: 'याद रखो ...'";
+          memoryList.appendChild(div);
+          return;
+        }
+        notes.forEach((n) => {
+          const div = document.createElement("div");
+          div.textContent = "• " + n;
+          memoryList.appendChild(div);
+        });
+      }
+
+      function renderHistoryList() {
+        const log = loadChatLog();
+        historyList.innerHTML = "";
+        if (!log.length) {
+          const div = document.createElement("div");
+          div.style.color = "var(--muted)";
+          div.textContent = "अभी कोई बातचीत सेव नहीं है।";
+          historyList.appendChild(div);
+          return;
+        }
+        log.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "hist-item " + (item.role === "user" ? "hist-user" : "hist-bot");
+          div.textContent = (item.role === "user" ? "आप: " : "JARVIS: ") + item.text;
+          historyList.appendChild(div);
+        });
+        historyList.scrollTop = historyList.scrollHeight;
+      }
+
+      // Live circular audio equalizer wave animation
+      function drawWave() {
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        waveCtx.clearRect(0, 0, w, h);
+
+        const bars = 48;
+        const baseR = 148;
+        const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#00e5ff";
+
+        const isActive = state === "listening" || state === "speaking" || state === "thinking";
+        const speed = state === "thinking" ? 0.14 : state === "speaking" ? 0.12 : state === "listening" ? 0.09 : 0.025;
+        const maxAmp = state === "speaking" ? 26 : state === "listening" ? 20 : state === "thinking" ? 14 : 5;
+        wavePhase += speed;
+
+        waveCtx.strokeStyle = accent;
+        waveCtx.lineWidth = 3;
+        waveCtx.lineCap = "round";
+        waveCtx.globalAlpha = isActive ? 0.85 : 0.28;
+
+        for (let i = 0; i < bars; i++) {
+          const angle = (i / bars) * Math.PI * 2;
+          const n = Math.sin(angle * 4 + wavePhase) * Math.cos(angle * 2 - wavePhase * 0.7);
+          const amp = 4 + Math.abs(n) * maxAmp;
+          const x1 = cx + Math.cos(angle) * baseR;
+          const y1 = cy + Math.sin(angle) * baseR;
+          const x2 = cx + Math.cos(angle) * (baseR + amp);
+          const y2 = cy + Math.sin(angle) * (baseR + amp);
+          waveCtx.beginPath();
+          waveCtx.moveTo(x1, y1);
+          waveCtx.lineTo(x2, y2);
+          waveCtx.stroke();
+        }
+        waveCtx.globalAlpha = 1;
+        requestAnimationFrame(drawWave);
+      }
+
+      // Gentle chime using Web Audio API for timer completion
+      function playChime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          [660, 880, 1100].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.22);
+            osc.stop(ctx.currentTime + idx * 0.22 + 0.36);
+          });
+        } catch (e) {}
+      }
+
+      function formatTimer(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function startTimer(seconds) {
+        clearInterval(timerInterval);
+        timerRemaining = seconds;
+        timerText.textContent = formatTimer(timerRemaining);
+        timerBadge.classList.add("show");
+        timerInterval = setInterval(() => {
+          timerRemaining -= 1;
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerBadge.classList.remove("show");
+            playChime();
+            speak("सर, आपका टाइमर पूरा हो गया है।", false);
+          } else {
+            timerText.textContent = formatTimer(timerRemaining);
+          }
+        }, 1000);
+      }
+
+      function cancelTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRemaining = 0;
+        timerBadge.classList.remove("show");
+        showToast("टाइमर रद्द कर दिया गया");
+      }
+
+      // Safe GST / Discount / Basic Math solver (no eval)
+      function tryCalculate(text) {
+        const low = text.toLowerCase().replace(/,/g, "");
+
+        // GST: e.g. "500 का 18% GST" or "1000 gst 18"
+        const gstMatch = low.match(/(\d+(?:\.\d+)?)\s*(?:का|पर|ka|par)?\s*(\d+(?:\.\d+)?)\s*%?\s*(?:gst|जीएसटी)/) ||
+                         low.match(/(\d+(?:\.\d+)?)\s*(?:gst|जीएसटी)\s*(\d+(?:\.\d+)?)/);
+        if (gstMatch) {
+          const amt = parseFloat(gstMatch[1]);
+          const rate = parseFloat(gstMatch[2]);
+          if (!isNaN(amt) && !isNaN(rate)) {
+            const gst = (amt * rate) / 100;
+            const total = amt + gst;
+            return "सर, " + amt + " पर " + rate + "% GST " + gst.toFixed(2) + " रुपये होगा। कुल रकम " + total.toFixed(2) + " रुपये होगी।";
+          }
+        }
+
+        // Discount: e.g. "1200 पर 20% डिस्काउंट" or "1200 discount 20"
+        const discMatch = low.match(/(\d+(?:\.\d+)?)\s*(?:का|पर|ka|par)?\s*(\d+(?:\.\d+)?)\s*%?\s*(?:discount|डिस्काउंट|छूट)/);
+        if (discMatch) {
+          const amt = parseFloat(discMatch[1]);
+          const pct = parseFloat(discMatch[2]);
+          if (!isNaN(amt) && !isNaN(pct)) {
+            const off = (amt * pct) / 100;
+            const finalAmt = amt - off;
+            return "सर, " + amt + " पर " + pct + "% छूट " + off.toFixed(2) + " रुपये है। देने योग्य रकम " + finalAmt.toFixed(2) + " रुपये होगी।";
+          }
+        }
+
+        // Percentage: e.g. "500 का 15%"
+        const pctMatch = low.match(/(\d+(?:\.\d+)?)\s*(?:का|ka)\s*(\d+(?:\.\d+)?)\s*%/);
+        if (pctMatch) {
+          const amt = parseFloat(pctMatch[1]);
+          const pct = parseFloat(pctMatch[2]);
+          const val = (amt * pct) / 100;
+          return "सर, " + amt + " का " + pct + "% " + val.toFixed(2) + " होता है।";
+        }
+
+        // Simple binary math: + - * / (plus Hindi words)
+        const normalized = low
+          .replace(/(जोड़|प्लस|plus)/g, "+")
+          .replace(/(घटाओ|माइनस|minus)/g, "-")
+          .replace(/(गुना|गुणा|multiply|into|x)/g, "*")
+          .replace(/(भाग|डिवाइड|divide)/g, "/");
+        const mathMatch = normalized.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
+        if (mathMatch) {
+          const a = parseFloat(mathMatch[1]);
+          const op = mathMatch[2];
+          const b = parseFloat(mathMatch[3]);
+          let ans = null;
+          if (op === "+") ans = a + b;
+          else if (op === "-") ans = a - b;
+          else if (op === "*") ans = a * b;
+          else if (op === "/" && b !== 0) ans = a / b;
+          if (ans !== null && isFinite(ans)) {
+            const cleanAns = Number.isInteger(ans) ? String(ans) : ans.toFixed(2);
+            return "सर, इसका जवाब " + cleanAns + " है।";
+          }
+        }
+
+        return null;
+      }
+
+      function cleanForSpeech(text) {
+        return text.replace(/[*_#`]/g, "").trim();
+      }
+
+      function speak(text, thenListen) {
+        const clean = cleanForSpeech(text);
+        replyText.textContent = clean;
+        pushChatLog("bot", clean);
+
+        if (!("speechSynthesis" in window)) {
+          setState("idle", "बोलने के लिए गोले पर टैप करें");
+          if (thenListen && autoListen) setTimeout(startListening, 600);
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          const lang = readStorage(STORAGE_LANG, "hi-IN");
+          const rate = parseFloat(readStorage(STORAGE_RATE, "1.0")) || 1.0;
+          utter.lang = lang;
+          utter.rate = rate;
+          utter.pitch = 1.0;
+
+          const voices = window.speechSynthesis.getVoices();
+          const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+          if (match) utter.voice = match;
+
+          setState("speaking", "बोल रहा हूँ सर...");
+          utter.onend = function () {
+            if (thenListen && autoListen && state !== "idle") {
+              setTimeout(startListening, 450);
+            } else {
+              setState("idle", "बोलने के लिए गोले पर टैप करें");
+            }
+          };
+          utter.onerror = function () {
+            setState("idle", "बोलने के लिए गोले पर टैप करें");
+          };
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          setState("idle", "बोलने के लिए गोले पर टैप करें");
+        }
+      }
+
+      function stopAll() {
+        try {
+          if (recognition) recognition.abort();
+        } catch (e) {}
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+        setState("idle", "रुक गया सर — फिर से टैप करें");
+      }
+
+      async function handleLocalCommand(text) {
+        const low = text.toLowerCase().trim();
+
+        if (low === "बंद हो जाओ" || low === "रुको" || low === "stop" || low === "exit" || low === "bye") {
+          autoListen = false;
+          writeStorage(STORAGE_AUTO, "0");
+          renderAutoToggle();
+          speak("जी सर, मैं रुक गया। ज़रूरत हो तो गोले पर टैप करें।", false);
+          return true;
+        }
+
+        // Timer commands
+        if (low.includes("टाइमर") || low.includes("timer")) {
+          if (low.includes("बंद") || low.includes("कैंसल") || low.includes("cancel") || low.includes("stop")) {
+            cancelTimer();
+            speak("जी सर, टाइमर बंद कर दिया।", true);
+            return true;
+          }
+          const numMatch = low.match(/(\d+)/);
+          const n = numMatch ? parseInt(numMatch[1], 10) : 1;
+          let sec = n * 60;
+          let unitLabel = n + " मिनट";
+          if (low.includes("सेकंड") || low.includes("second") || low.includes("sec")) {
+            sec = n;
+            unitLabel = n + " सेकंड";
+          } else if (low.includes("घंट") || low.includes("hour")) {
+            sec = n * 3600;
+            unitLabel = n + " घंटे";
+          }
+          if (sec > 0 && sec <= 86400) {
+            startTimer(sec);
+            speak("जी सर, " + unitLabel + " का टाइमर शुरू कर दिया।", false);
+            return true;
+          }
+        }
+
+        // Calculator / GST / Discount
+        const calcReply = tryCalculate(text);
+        if (calcReply) {
+          speak(calcReply, true);
+          return true;
+        }
+
+        if (low.includes("समय") || low.includes("टाइम") || low.includes("कितने बजे") || low.includes("time")) {
+          const now = new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+          speak("सर, अभी समय " + now + " है।", true);
+          return true;
+        }
+
+        if (low.includes("तारीख") || low.includes("आज कौन सा दिन") || low.includes("date") || low.includes("today")) {
+          const today = new Date().toLocaleDateString("hi-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+          speak("सर, आज " + today + " है।", true);
+          return true;
+        }
+
+        if (low.includes("मौसम") || low.includes("weather")) {
+          setState("thinking", "मौसम देख रहा हूँ...");
+          try {
+            const res = await fetch("https://wttr.in/?format=%l:+%C,+%t");
+            const w = (await res.text()).trim();
+            speak("सर, अभी का मौसम है: " + w, true);
+          } catch (e) {
+            speak("सर, अभी मौसम की जानकारी नहीं मिल पाई।", true);
+          }
+          return true;
+        }
+
+        if (low.startsWith("याद रखो ") || low.startsWith("yaad rakho ") || low.startsWith("remember ")) {
+          const note = low.startsWith("remember ")
+            ? text.slice(9).trim()
+            : text.split(" ").slice(2).join(" ").trim();
+          if (note) {
+            const notes = loadMemories();
+            notes.push(note);
+            saveMemories(notes);
+            renderMemoryList();
+            speak("जी सर, मैंने यह बात पक्के से याद रख ली है।", true);
+            return true;
+          }
+        }
+
+        if (low.includes("मेरी यादें") || low.includes("क्या याद है") || low.includes("saved notes")) {
+          const notes = loadMemories();
+          if (!notes.length) {
+            speak("सर, अभी कोई पक्की याद सेव नहीं है।", true);
+          } else {
+            speak("सर, मुझे यह याद है: " + notes.join("। "), true);
+          }
+          return true;
+        }
+
+        if (low.includes("यादें मिटाओ") || low.includes("clear memory")) {
+          saveMemories([]);
+          renderMemoryList();
+          speak("जी सर, सभी यादें साफ कर दीं।", true);
+          return true;
+        }
+
+        if (low.includes("youtube") || low.includes("यूट्यूब")) {
+          const q = low.replace(/(youtube|यूट्यूब|खोलो|ओपन|open|पर|चलाओ|सर्च|करो|play|search|और)/g, "").trim();
+          const target = q
+            ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(q)
+            : "https://www.youtube.com";
+          window.open(target, "_blank", "noopener,noreferrer");
+          speak(q ? "जी सर, यूट्यूब पर " + q + " खोल रहा हूँ।" : "जी सर, यूट्यूब खोल रहा हूँ।", false);
+          return true;
+        }
+
+        if (low.includes("whatsapp") || low.includes("व्हाट्सएप")) {
+          window.open("https://api.whatsapp.com/", "_blank", "noopener,noreferrer");
+          speak("जी सर, व्हाट्सएप खोल रहा हूँ।", false);
+          return true;
+        }
+
+        if (low.includes("instagram") || low.includes("इंस्टाग्राम")) {
+          window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+          speak("जी सर, इंस्टाग्राम खोल रहा हूँ।", false);
+          return true;
+        }
+
+        if (low.includes("maps") || low.includes("मैप") || low.includes("नक्शा")) {
+          window.open("https://maps.google.com", "_blank", "noopener,noreferrer");
+          speak("जी सर, गूगल मैप्स खोल रहा हूँ।", false);
+          return true;
+        }
+
+        if (low.includes("google") || low.includes("गूगल")) {
+          const q = low.replace(/(google|गूगल|खोलो|ओपन|open|पर|सर्च|करो|search)/g, "").trim();
+          const target = q
+            ? "https://www.google.com/search?q=" + encodeURIComponent(q)
+            : "https://www.google.com";
+          window.open(target, "_blank", "noopener,noreferrer");
+          speak(q ? "जी सर, गूगल पर " + q + " खोज रहा हूँ।" : "जी सर, गूगल खोल रहा हूँ।", false);
+          return true;
+        }
+
+        return false;
+      }
+
+      async function askJarvis(text) {
+        heardText.textContent = "आप: " + text;
+        pushChatLog("user", text);
+        if (await handleLocalCommand(text)) return;
+
+        const apiKey = readStorage(STORAGE_KEY, "").trim();
+        if (!apiKey) {
+          speak("सर, AI से बात करने के लिए ऊपर सेटिंग्स में एक बार अपनी Gemini API की डाल दें।", false);
+          openSettings();
+          return;
+        }
+
+        setState("thinking", "सोच रहा हूँ सर...");
+        const notes = loadMemories();
+        const prompt = notes.length
+          ? SYSTEM_PROMPT + "\n\nयूज़र की सेव की हुई पक्की बातें: " + notes.join("; ")
+          : SYSTEM_PROMPT;
+
+        history.push({ role: "user", parts: [{ text }] });
+        if (history.length > 16) history = history.slice(-16);
+
+        try {
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey);
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: prompt }] },
+              contents: history
+            })
+          });
+          const data = await res.json();
+          const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text;
+          if (!reply) {
+            history.pop();
+            const errMsg = (data && data.error && data.error.message) ? data.error.message : "जवाब नहीं मिला";
+            speak("सर, थोड़ी दिक्कत आई: " + errMsg.slice(0, 80), false);
+            return;
+          }
+          history.push({ role: "model", parts: [{ text: reply }] });
+          speak(reply, true);
+        } catch (e) {
+          history.pop();
+          speak("सर, इंटरनेट कनेक्शन में थोड़ी दिक्कत आई। दोबारा कोशिश करें।", false);
+        }
+      }
+
+      function startListening() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          setState("idle", "इस ब्राउज़र में माइक उपलब्ध नहीं");
+          showToast("Chrome ब्राउज़र में खोलें ताकि माइक चले");
+          return;
+        }
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+
+        try {
+          if (recognition) recognition.abort();
+        } catch (e) {}
+
+        recognition = new SR();
+        recognition.lang = readStorage(STORAGE_LANG, "hi-IN");
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        let finalText = "";
+        setState("listening", "सुन रहा हूँ सर...");
+        heardText.textContent = "बोलिए...";
+
+        recognition.onresult = function (event) {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalText += t + " ";
+            } else {
+              interim += t;
+            }
+          }
+          heardText.textContent = "आप: " + (finalText + interim).trim();
+        };
+
+        recognition.onerror = function (event) {
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            setState("idle", "माइक की अनुमति दें");
+            showToast("ब्राउज़र में Microphone Allow करें");
+            return;
+          }
+          setState("idle", "बोलने के लिए गोले पर टैप करें");
+        };
+
+        recognition.onend = function () {
+          const clean = finalText.trim();
+          if (clean) {
+            askJarvis(clean);
+          } else if (state === "listening") {
+            setState("idle", "कुछ सुनाई नहीं दिया — दोबारा टैप करें");
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (e) {
+          setState("idle", "बोलने के लिए गोले पर टैप करें");
+        }
+      }
+
+      function openSettings() {
+        apiKeyInput.value = readStorage(STORAGE_KEY, "");
+        langSelect.value = readStorage(STORAGE_LANG, "hi-IN");
+        const rate = readStorage(STORAGE_RATE, "1.0");
+        rateSlider.value = rate;
+        rateValue.textContent = rate + "x";
+        applyTheme(readStorage(STORAGE_THEME, "cyan"));
+        renderMemoryList();
+        settingsModal.classList.add("open");
+      }
+
+      function closeSettings() {
+        settingsModal.classList.remove("open");
+      }
+
+      function copyText(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(() => showToast("हिस्ट्री कॉपी हो गई")).catch(() => fallbackCopy(str));
+        } else {
+          fallbackCopy(str);
+        }
+      }
+
+      function fallbackCopy(str) {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("हिस्ट्री कॉपी हो गई");
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      orbBtn.addEventListener("click", function () {
+        if (state === "listening" || state === "speaking") {
+          stopAll();
+        } else {
+          startListening();
+        }
+      });
+
+      autoToggle.addEventListener("click", function () {
+        autoListen = !autoListen;
+        writeStorage(STORAGE_AUTO, autoListen ? "1" : "0");
+        renderAutoToggle();
+        showToast(autoListen ? "ऑटो-सुनें चालू" : "ऑटो-सुनें बंद");
+      });
+
+      timerCancelBtn.addEventListener("click", cancelTimer);
+
+      settingsBtn.addEventListener("click", openSettings);
+      closeModalBtn.addEventListener("click", closeSettings);
+      settingsModal.addEventListener("click", function (e) {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      document.querySelectorAll(".theme-swatch").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-theme"));
+        });
+      });
+
+      rateSlider.addEventListener("input", function () {
+        rateValue.textContent = rateSlider.value + "x";
+      });
+
+      saveSettingsBtn.addEventListener("click", function () {
+        writeStorage(STORAGE_KEY, apiKeyInput.value.trim());
+        writeStorage(STORAGE_LANG, langSelect.value);
+        writeStorage(STORAGE_THEME, selectedTheme);
+        writeStorage(STORAGE_RATE, rateSlider.value);
+        closeSettings();
+        showToast("सेटिंग्स सेव हो गईं");
+      });
+
+      clearMemBtn.addEventListener("click", function () {
+        saveMemories([]);
+        renderMemoryList();
+        showToast("यादें साफ हो गईं");
+      });
+
+      historyBtn.addEventListener("click", function () {
+        renderHistoryList();
+        historyModal.classList.add("open");
+      });
+      closeHistoryBtn.addEventListener("click", function () {
+        historyModal.classList.remove("open");
+      });
+      historyModal.addEventListener("click", function (e) {
+        if (e.target === historyModal) historyModal.classList.remove("open");
+      });
+      clearHistoryBtn.addEventListener("click", function () {
+        writeStorage(STORAGE_HIST, "[]");
+        history = [];
+        renderHistoryList();
+        showToast("हिस्ट्री साफ हो गई");
+      });
+      copyHistoryBtn.addEventListener("click", function () {
+        const log = loadChatLog();
+        if (!log.length) return showToast("कॉपी करने के लिए कुछ नहीं है");
+        const txt = log.map((i) => (i.role === "user" ? "आप: " : "JARVIS: ") + i.text).join("\n");
+        copyText(txt);
+      });
+
+      stopBtn.addEventListener("click", stopAll);
+
+      document.querySelectorAll(".chip[data-cmd]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          askJarvis(btn.getAttribute("data-cmd"));
+        });
+      });
+
+      document.querySelectorAll(".app-btn[data-url]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          window.open(btn.getAttribute("data-url"), "_blank", "noopener,noreferrer");
+        });
+      });
+
+      applyTheme(selectedTheme);
+      renderAutoToggle();
+      renderMemoryList();
+      drawWave();
+    })();
+  </script>
+</body>
+</html>
+```
